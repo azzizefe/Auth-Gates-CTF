@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  engine:
+    volumes:
+      - .:/usr/src/app
+    command: cargo watch -x "run -- --server"
+
+  panel:
+    volumes:
+      - ./src/panel:/app
+      - /app/node_modules
+    command: npm run dev -- --host
+
+  playground:
+    volumes:
+      - ./src/playground:/app
+      - /app/node_modules
+    command: npm run dev -- --host

@@ -1,0 +1,104 @@
+{
+  "common": {
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "delete": "Sil",
+    "loading": "Yükleniyor...",
+    "ready": "HAZIR",
+    "nominal": "NOMİNAL",
+    "degraded": "ZAYIFLAMIŞ",
+    "offline": "ÇEVRİMDIŞI",
+    "success": "Başarılı",
+    "error": "Hata",
+    "warning": "Uyarı",
+    "confirm_delete": "Bu kaydı silmek istediğinizden emin misiniz?",
+    "confirm_delete_target": "Bu hedefi silmek istediğinizden emin misiniz?"
+  },
+  "nav": {
+    "dashboard": "Taktik Analiz",
+    "anomalies": "Anomali İstihbaratı",
+    "reports": "Denetim Arşivleri",
+    "targets": "Hedef Envanteri",
+    "replay": "Yeniden Oynatma Laboratuvarı",
+    "plugins": "Eklenti Zekası",
+    "payloads": "Payload Laboratuvarı",
+    "settings": "Ayarlar",
+    "training": "Eğitim Akademisi",
+    "playground": "Oyun Alanı"
+  },
+  "targets": {
+    "title": "HEDEF ENVANTERİ",
+    "subtitle": "Gelişmiş Çevre Varlık Yönetimi",
+    "filter_placeholder": "VARLIKLARI FİLTRELE...",
+    "new_asset": "YENİ VARLIK",
+    "load_to_deck": "DESTE GİRİŞİ YAP"
+  },
+  "reports": {
+    "subtitle": "Penetrasyon Etkileşimlerinin Tarihsel Kaydı",
+    "search_placeholder": "ARŞİVLERDE ARA...",
+    "no_records": "Seçili Sektörde Kayıt Bulunamadı",
+    "findings": "Bulgular",
+    "anomalies": "Anomaliler"
+  },
+  "charts": {
+    "latency_dist": "Gecikme Dağılımı",
+    "status_dist": "Durum Kodu Dağılımı",
+    "performance_trend": "Performans Eğilimi (RPS / Gecikme)",
+    "waf_map": "WAF Kalkan Analizi"
+  },
+  "dashboard": {
+    "status": {
+      "engine_connected": "Motor Bağlı",
+      "integrity": "Sistem Bütünlüğü",
+      "telemetry": "Telemetri Bağlantısı",
+      "load": "Yük Seviyesi",
+      "latency": "GECİKME"
+    },
+    "ai": {
+      "init": "SİSTEM HAZIR. ETKİLEŞİM BEKLENİYOR...",
+      "insight": "Analist Görüşü",
+      "standing_by": "ANALİZ TAMAMLANDI. BEKLEMEDE."
+    },
+    "actions": {
+      "new_target": "YENİ SALDIRI VEKTÖRÜ",
+      "export": "Veriyi Dışa Aktar",
+      "initiate": "Etkileşimi Başlat",
+      "executing": "Payload Yürütülüyor..."
+    },
+    "stats": {
+      "probes": "Başarılı Sondalar",
+      "rate_limits": "Hız Sınırı Engelleri",
+      "total": "Toplam İstek",
+      "risk_score": "Taktik Risk Skoru",
+      "telemetry_title": "Derin Denetim Telemetrisi",
+      "flush": "Tamponu Temizle"
+    },
+    "no_engagement_title": "Aktif Etkileşim Yok",
+    "no_engagement_desc": "Analize başlamak için envanterden bir hedef seçin veya yeni bir vektör başlatın.",
+    "lab": {
+      "analyst_intelligence": "Analist Zekası ve Bypass Laboratuvarı",
+      "generator_ready": "Üretici Hazır",
+      "mutate": "Header'ları Mutasyona Uğrat"
+    }
+  },
+  "settings": {
+    "title": "Sistem Ayarları",
+    "language": "Dil",
+    "theme": {
+      "label": "Görünüm Protokolü",
+      "standard": "Standart Protokol",
+      "blackops": "Black-Op Modu"
+    },
+    "api_url": "API URL",
+    "ws_url": "WebSocket URL",
+    "reset": "Ayarları Sıfırla",
+    "animations": "Atmosferik Animasyonlar",
+    "visual_title": "Arayüz Estetiği",
+    "connectivity_title": "Nöral Bağlantı (Erişilebilirlik)",
+    "subtitle": "Sistem Parametreleri ve Arayüz Protokolleri",
+    "tabs": {
+      "ui": "ARAYÜZ VE ESTETİK",
+      "engine": "MOTOR REGISTRY"
+    }
+  }
+}

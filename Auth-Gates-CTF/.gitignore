@@ -1,0 +1,38 @@
+# --- Rust ---
+/target/
+target/
+Cargo.lock.backup
+**/*.rs.bk
+
+# --- Node.js ---
+node_modules/
+dist/
+build/
+.npm
+.eslintcache
+
+# --- OS & IDEs ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Docker ---
+.docker
+
+# --- Security & Credentials ---
+.env
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.key
+
+# --- Project Specific ---
+build_errors.txt
+build_output.txt
+errors.log
+/gen/schemas
+reports/output/

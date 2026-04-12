@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "src/engine",
+    "src/ml-engine",
+    "src/replay-engine",
+]
+resolver = "2"

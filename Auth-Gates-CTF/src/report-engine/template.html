@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Security Audit Report - {{target_name}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0d14;
+            --bg-card: #0f172a;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --text-main: #f1f5f9;
+            --text-dim: #64748b;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --border: rgba(255, 255, 255, 0.05);
+        }
+        
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 50px;
+            line-height: 1.5;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 50px;
+            border-left: 4px solid var(--accent);
+            padding-left: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            color: white;
+        }
+
+        .header .meta {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .badge-accent { color: var(--accent); border-color: var(--accent); }
+        .badge-danger { color: var(--danger); border-color: var(--danger); }
+        .badge-success { color: var(--success); border-color: var(--success); }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .grid-stats {
+            display: grid;
+            grid-template-cols: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 9px;
+            font-weight: 900;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .score-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid var(--border);
+            padding-left: 30px;
+        }
+
+        .score-circle {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            border: 6px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .score-val { font-size: 32px; font-weight: 900; }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, var(--accent), transparent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 9px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            padding: 10px 20px;
+        }
+
+        td {
+            background: rgba(255,255,255,0.02);
+            padding: 15px 20px;
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td:first-child { border-left: 1px solid var(--border); border-radius: 8px 0 0 8px; }
+        td:last-child { border-right: 1px solid var(--border); border-radius: 0 8px 8px 0; }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+
+    <div class="header">
+        <div>
+            <h1>Security Audit Report</h1>
+            <div style="margin-top: 8px;">
+                <span class="badge badge-accent">V1.5 PREMIUM</span>
+                <span class="badge" style="margin-left: 10px;">{{timestamp}}</span>
+            </div>
+        </div>
+        <div class="meta">
+            REPORT_UID: {{timestamp}}<br>
+            OPERATOR: AUTH_GATES_AUTO<br>
+            ENCRYPTION: AES-256-GCM
+        </div>
+    </div>
+
+    <div class="card" style="display: flex; gap: 40px;">
+        <div style="flex: 1;">
+            <div class="grid-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Probes</span>
+                    <span class="stat-value">{{total_requests}}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Avg Latency</span>
+                    <span class="stat-value">{{avg_latency}}ms</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Anomalies</span>
+                    <span class="stat-value" style="color: {{#if (gt anomalies_count 0)}}var(--danger){{else}}var(--success){{/if}};">{{anomalies_count}}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">WAF Impact</span>
+                    <span class="stat-value" style="color: {{#if rate_limited}}var(--danger){{else}}var(--success){{/if}};">{{#if rate_limited}}HIGH{{else}}LOW{{/if}}</span>
+                </div>
+            </div>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <span class="stat-label">Engagement Target</span>
+                <div style="font-size: 16px; font-weight: 900; color: white;">{{target_name}}</div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); word-break: break-all;">{{target_url}}</div>
+            </div>
+        </div>
+        <div class="score-box">
+            <span class="stat-label">Cyber Score</span>
+            <div class="score-circle" style="border-color: {{#if (gt score 80)}}var(--success){{else if (gt score 50)}}var(--warning){{else}}var(--danger){{/if}};">
+                <span class="score-val">{{score}}</span>
+            </div>
+            <span style="font-size: 9px; font-weight: 900; color: var(--text-dim);">SYSTEM CRITICALITY: MEDIUM</span>
+        </div>
+    </div>
+
+    <div class="section-title">Evasion Intelligence Profile</div>
+    <div class="card" style="padding: 20px 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span class="stat-label">Active Strategy</span>
+                <div style="font-weight: 900; font-size: 18px; color: var(--accent);">{{evasion_profile}}</div>
+            </div>
+            <div style="text-align: right;">
+                <span class="stat-label">Bypass Techniques</span>
+                <div style="font-size: 11px; color: var(--text-dim);">Header Case Variation, Unicode Fuzzing, Path Mutation</div>
+            </div>
+        </div>
+    </div>
+
+    {{#if (gt anomalies_count 0)}}
+    <div class="section-title">Anomalous Activity Log</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Detection Type</th>
+                <th>Metric</th>
+                <th>Shift / Score</th>
+                <th>Risk Level</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each anomalies}}
+            <tr>
+                <td><b>Behavioral Outlier</b></td>
+                <td><code>{{metric}}</code> ({{value}}ms)</td>
+                <td>{{score}} Z-Sigma</td>
+                <td><span class="badge {{#if (gt score 5)}}badge-danger{{else}}badge-accent{{/if}}">{{severity}}</span></td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+    {{/if}}
+
+    <div class="section-title">Protocol Response Breakdown</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Status Code</th>
+                <th>Frequency</th>
+                <th>Distribution</th>
+                <th>Interpretation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each status_breakdown}}
+            <tr>
+                <td><code>{{@key}}</code></td>
+                <td>{{this}} requests</td>
+                <td>{{percentage this ../total_requests}}%</td>
+                <td>
+                    {{#if (eq @key "200")}}Successful Uplink{{/if}}
+                    {{#if (eq @key "403")}}WAF Enforcement{{/if}}
+                    {{#if (eq @key "429")}}Rate Limit Active{{/if}}
+                    {{#if (eq @key "500")}}Server Strain{{/if}}
+                </td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        © 2026 AUTH-GATES CRYPTOGRAPHIC DEFENSE SYSTEMS // [REPORT_END_OF_LINE]
+    </div>
+</body>
+</html>

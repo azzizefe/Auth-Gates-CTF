@@ -1,0 +1,12 @@
+{
+  "name": "Public API Test",
+  "url": "https://jsonplaceholder.typicode.com/posts/1",
+  "method": "GET",
+  "headers": {
+    "Accept": "application/json"
+  },
+  "phases": [
+    { "label": "Fast Probe", "count": 5, "concurrency": 1 },
+    { "label": "Small Burst", "count": 20, "concurrency": 5 }
+  ]
+}

@@ -1,0 +1,22 @@
+# Build Artifacts
+target/
+dist/
+build/
+node_modules/
+
+# Logs and Data
+*.log
+reports/
+audit_history/
+*.sqlite
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.local
+
+# Antigravity specific
+.gemini/
+.antigravity/

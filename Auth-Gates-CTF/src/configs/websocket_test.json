@@ -1,0 +1,23 @@
+{
+    "name": "WebSocket Echo Test",
+    "url": "wss://echo.websocket.org",
+    "method": "GET",
+    "auth": {
+        "type": "None"
+    },
+    "headers": {
+        "User-Agent": "Auth-Gates-Test"
+    },
+    "phases": [
+        {
+            "label": "Connection Burst",
+            "count": 5,
+            "concurrency": 2
+        },
+        {
+            "label": "Message Blast",
+            "count": 10,
+            "concurrency": 1
+        }
+    ]
+}

@@ -1,0 +1,42 @@
+# Auth-Gates Security Analyzer — Global Configuration
+
+[server]
+host = "127.0.0.1"      # Internal API host
+port = 3001             # Internal API port
+logs_dir = "./logs"     # Directory for engine logs
+reports_dir = "./reports" # Directory for generated scan reports
+
+[engine]
+default_timeout_ms = 5000  # Default request timeout
+max_redirects = 5          # Maximum redirects to follow
+user_agent = "Auth-Gates-Analyzer/v0.1.0"
+connection_pool_size = 32 # Deprecated, using pool_max_idle_per_host
+pool_max_idle_per_host = 10
+pool_idle_timeout_secs = 90
+tcp_keepalive_secs = 60
+connection_verbose = false
+
+[ml]
+latency_sigma = 2.0      # Sensitivity for latency anomalies
+size_sigma = 2.0         # Sensitivity for response size anomalies
+status_sigma = 2.0       # Sensitivity for status code anomalies
+window_size = 100        # Rolling window size for anomaly detection
+ewma_alpha = 0.3         # EWMA smoothing factor (0.0 - 1.0)
+
+[report]
+output_dir = "./reports"
+max_reports = 100        # Maximum reports to keep in storage
+auto_generate = true     # Automatically generate reports on completion
+
+[ctf]
+mock_server_port = 8080  # Port for the internal CTF target
+scenario_dir = "./src/configs/ctf"
+
+[logging]
+level = "info"           # tracing level: debug, info, warn, error
+json_output = false      # serialize logs as JSON
+file_logging = true      # enabled persistent file logging
+
+[security]
+allow_private_ips = false # Prevent SSRF targeting internal assets
+max_payload_size = 1048576 # 1MB limit for incoming JSON bodies

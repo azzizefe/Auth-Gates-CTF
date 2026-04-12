@@ -1,0 +1,195 @@
+[
+  {
+    "id": "VULN-001",
+    "title": "SQL Injection",
+    "description": "User-supplied input is concatenated directly into SQL queries without proper sanitization or parameterization, allowing attackers to manipulate database queries.",
+    "category": "Injection",
+    "remediation": "Use parameterized queries or prepared statements. Validate and sanitize all user input. Apply the principle of least privilege to database accounts.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/89.html",
+      "https://owasp.org/www-community/attacks/SQL_Injection",
+      "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "cwe_id": "CWE-89",
+    "cwe_name": "Improper Neutralization of Special Elements used in an SQL Command",
+    "match_keywords": ["sql injection", "sql syntax", "mysql", "postgresql", "sqlite error", "ora-"],
+    "owasp_mapping": "API8:2023"
+  },
+  {
+    "id": "VULN-002",
+    "title": "Cross-Site Scripting (XSS)",
+    "description": "User-supplied input is reflected in HTTP responses without proper encoding, allowing attackers to inject malicious scripts that execute in victims' browsers.",
+    "category": "Injection",
+    "remediation": "Encode all output based on context (HTML, JavaScript, URL, CSS). Use Content-Security-Policy headers. Validate input on the server side.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/79.html",
+      "https://owasp.org/www-community/attacks/xss/"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+    "cwe_id": "CWE-79",
+    "cwe_name": "Improper Neutralization of Input During Web Page Generation",
+    "match_keywords": ["xss", "cross-site scripting", "script injection", "reflected", "<script>"],
+    "owasp_mapping": "API8:2023"
+  },
+  {
+    "id": "VULN-003",
+    "title": "Broken Authentication",
+    "description": "Authentication mechanisms are improperly implemented, allowing attackers to compromise passwords, keys, or session tokens to assume other users' identities.",
+    "category": "Authentication",
+    "remediation": "Implement multi-factor authentication. Use strong password policies. Implement account lockout mechanisms. Use secure session management.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/287.html",
+      "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "cwe_id": "CWE-287",
+    "cwe_name": "Improper Authentication",
+    "match_keywords": ["broken authentication", "weak password", "unauthenticated", "no authentication", "bypass auth"],
+    "owasp_mapping": "API2:2023"
+  },
+  {
+    "id": "VULN-004",
+    "title": "Missing Rate Limiting",
+    "description": "The API does not enforce rate limiting, making it vulnerable to brute-force attacks, credential stuffing, and denial-of-service attacks.",
+    "category": "Rate Limiting",
+    "remediation": "Implement rate limiting using token bucket or sliding window algorithms. Add X-RateLimit-* response headers. Use CAPTCHA for sensitive endpoints.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/770.html",
+      "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "cwe_id": "CWE-770",
+    "cwe_name": "Allocation of Resources Without Limits or Throttling",
+    "match_keywords": ["rate limit", "no rate limiting", "429", "throttle", "brute force", "dos"],
+    "owasp_mapping": "API4:2023"
+  },
+  {
+    "id": "VULN-005",
+    "title": "Weak JWT Implementation",
+    "description": "JWT tokens are signed with weak secrets, use the 'none' algorithm, or lack proper expiration validation, allowing token forgery or replay attacks.",
+    "category": "Authentication",
+    "remediation": "Use strong, random secrets (256+ bits). Disable 'none' algorithm. Set short expiration times. Validate all JWT claims server-side.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/347.html",
+      "https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "cwe_id": "CWE-347",
+    "cwe_name": "Improper Verification of Cryptographic Signature",
+    "match_keywords": ["jwt", "json web token", "weak secret", "alg none", "token forgery", "token expired"],
+    "owasp_mapping": "API2:2023"
+  },
+  {
+    "id": "VULN-006",
+    "title": "Server-Side Request Forgery (SSRF)",
+    "description": "The application can be tricked into making HTTP requests to internal resources, potentially exposing sensitive data or internal services.",
+    "category": "Injection",
+    "remediation": "Validate and sanitize URLs on the server side. Block requests to internal/private IP ranges (10.x, 172.16.x, 192.168.x). Use allowlists for external domains.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/918.html",
+      "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+    "cwe_id": "CWE-918",
+    "cwe_name": "Server-Side Request Forgery (SSRF)",
+    "match_keywords": ["ssrf", "server-side request", "internal url", "private ip", "localhost"],
+    "owasp_mapping": "API7:2023"
+  },
+  {
+    "id": "VULN-007",
+    "title": "Insecure Direct Object Reference (IDOR)",
+    "description": "The application exposes internal implementation objects (database IDs, file paths) in URLs or parameters, allowing attackers to access unauthorized resources.",
+    "category": "Authorization",
+    "remediation": "Implement proper access control checks. Use indirect references (UUIDs). Verify resource ownership server-side.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/639.html",
+      "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N",
+    "cwe_id": "CWE-639",
+    "cwe_name": "Authorization Bypass Through User-Controlled Key",
+    "match_keywords": ["idor", "direct object", "sequential id", "bola", "object level authorization"],
+    "owasp_mapping": "API1:2023"
+  },
+  {
+    "id": "VULN-008",
+    "title": "Missing Security Headers",
+    "description": "The API response lacks essential security headers (HSTS, X-Content-Type-Options, CSP), leaving clients vulnerable to various attacks.",
+    "category": "Configuration",
+    "remediation": "Add Strict-Transport-Security, X-Content-Type-Options: nosniff, Content-Security-Policy, X-Frame-Options headers to all responses.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/16.html",
+      "https://securityheaders.com/"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "cwe_id": "CWE-16",
+    "cwe_name": "Configuration",
+    "match_keywords": ["security headers", "hsts", "content-security-policy", "x-content-type", "misconfiguration"],
+    "owasp_mapping": "API7:2023"
+  },
+  {
+    "id": "VULN-009",
+    "title": "Excessive Data Exposure",
+    "description": "API responses contain more data than necessary, including sensitive fields like passwords, internal IDs, or PII that should be filtered.",
+    "category": "Data Exposure",
+    "remediation": "Use Data Transfer Objects (DTOs) to shape responses. Never expose raw database models. Implement field-level access control.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/213.html",
+      "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+    "cwe_id": "CWE-213",
+    "cwe_name": "Exposure of Sensitive Information Due to Incompatible Policies",
+    "match_keywords": ["excessive data", "data exposure", "sensitive field", "password in response", "pii"],
+    "owasp_mapping": "API3:2023"
+  },
+  {
+    "id": "VULN-010",
+    "title": "Replay Attack Vulnerability",
+    "description": "The API accepts previously captured tokens or requests without nonce or timestamp validation, allowing attackers to replay authenticated requests.",
+    "category": "Authentication",
+    "remediation": "Implement request nonces. Add timestamp validation windows. Use one-time tokens for sensitive operations. Enable token revocation.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/294.html",
+      "https://owasp.org/www-community/attacks/Replay_attack"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+    "cwe_id": "CWE-294",
+    "cwe_name": "Authentication Bypass by Capture-replay",
+    "match_keywords": ["replay attack", "replay protection", "token reuse", "nonce", "captured token"],
+    "owasp_mapping": "API2:2023"
+  },
+  {
+    "id": "VULN-011",
+    "title": "WAF Bypass",
+    "description": "The Web Application Firewall (WAF) protecting the target can be bypassed using encoding techniques, case variations, or protocol-level evasion.",
+    "category": "WAF",
+    "remediation": "Update WAF rules regularly. Enable recursive decode. Use allowlist-based filtering. Test WAF with diverse evasion payloads.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/693.html",
+      "https://owasp.org/www-community/Web_Application_Firewall"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+    "cwe_id": "CWE-693",
+    "cwe_name": "Protection Mechanism Failure",
+    "match_keywords": ["waf bypass", "web application firewall", "evasion", "encoding bypass", "filter bypass"],
+    "owasp_mapping": null
+  },
+  {
+    "id": "VULN-012",
+    "title": "GraphQL Introspection Enabled",
+    "description": "The GraphQL endpoint has introspection enabled in production, exposing the entire schema including internal types, mutations, and sensitive fields.",
+    "category": "Configuration",
+    "remediation": "Disable introspection in production. Use persisted queries. Implement field-level authorization.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html",
+      "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html"
+    ],
+    "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "cwe_id": "CWE-200",
+    "cwe_name": "Exposure of Sensitive Information to an Unauthorized Actor",
+    "match_keywords": ["graphql introspection", "schema exposure", "introspection enabled", "__schema"],
+    "owasp_mapping": "API9:2023"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "name": "auth-gates-report-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Report Generation Service for Auth-Gates",
+  "type": "module",
+  "scripts": {
+    "dev": "node index.js",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "puppeteer": "^22.6.0",
+    "handlebars": "^4.7.8",
+    "chokidar": "^3.6.0",
+    "fs-extra": "^11.2.0",
+    "chrono-node": "^2.7.5"
+  }
+}

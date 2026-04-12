@@ -1,0 +1,104 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "ready": "READY",
+    "nominal": "NOMINAL",
+    "degraded": "DEGRADED",
+    "offline": "OFFLINE",
+    "success": "Success",
+    "error": "Error",
+    "warning": "Warning",
+    "confirm_delete": "Are you sure you want to delete this record?",
+    "confirm_delete_target": "Are you sure you want to delete this target?"
+  },
+  "nav": {
+    "dashboard": "Tactical Analysis",
+    "anomalies": "Anomaly Intelligence",
+    "reports": "Audit Archives",
+    "targets": "Target Inventory",
+    "replay": "Replay Lab",
+    "plugins": "Plugin Intelligence",
+    "payloads": "Payload Lab",
+    "settings": "Settings",
+    "training": "Training Academy",
+    "playground": "Playground"
+  },
+  "targets": {
+    "title": "TARGET INVENTORY",
+    "subtitle": "Advanced Perimeter Asset Management",
+    "filter_placeholder": "FILTER ASSETS...",
+    "new_asset": "NEW ASSET",
+    "load_to_deck": "LOAD INTO DECK"
+  },
+  "reports": {
+    "subtitle": "Historical Record of Penetration Engagements",
+    "search_placeholder": "SEARCH ARCHIVES...",
+    "no_records": "No Records Found In Selected Sector",
+    "findings": "Findings",
+    "anomalies": "Anomalies"
+  },
+  "charts": {
+    "latency_dist": "Latency Distribution",
+    "status_dist": "Status Code Distribution",
+    "performance_trend": "Performance Trend (RPS / Latency)",
+    "waf_map": "WAF Shield Analysis"
+  },
+  "dashboard": {
+    "status": {
+      "engine_connected": "Engine Connected",
+      "integrity": "System Integrity",
+      "telemetry": "Telemetry Link",
+      "load": "Load Level",
+      "latency": "LATENCY"
+    },
+    "ai": {
+      "init": "SYSTEM READY. WAITING FOR ENGAGEMENT...",
+      "insight": "Analyst Insight",
+      "standing_by": "ANALYSIS CONCLUDED. STANDING BY."
+    },
+    "actions": {
+      "new_target": "NEW ATTACK VECTOR",
+      "export": "Export Data",
+      "initiate": "Initiate Engagement",
+      "executing": "Executing Payload..."
+    },
+    "stats": {
+      "probes": "Probes Successful",
+      "rate_limits": "Rate Limits Hit",
+      "total": "Total Requests",
+      "risk_score": "Tactical Risk Score",
+      "telemetry_title": "Deep-Audit Telemetry",
+      "flush": "Flush Buffer"
+    },
+    "no_engagement_title": "No Active Engagement",
+    "no_engagement_desc": "Select a target from the inventory or initialize a new vector to begin analysis.",
+    "lab": {
+      "analyst_intelligence": "Analyst Intelligence & Bypass Lab",
+      "generator_ready": "Generator Ready",
+      "mutate": "Mutate Headers"
+    }
+  },
+  "settings": {
+    "title": "System Settings",
+    "language": "Language",
+    "theme": {
+      "label": "Görünüm Protokolü",
+      "standard": "Standard Protocol",
+      "blackops": "Black-Op Mode"
+    },
+    "api_url": "API URL",
+    "ws_url": "WebSocket URL",
+    "reset": "Reset Settings",
+    "animations": "Atmospheric Animations",
+    "visual_title": "Interface Aesthetics",
+    "connectivity_title": "Neural Link (Connectivity)",
+    "subtitle": "System Parameters and Interface Protocols",
+    "tabs": {
+      "ui": "UI & AESTHETICS",
+      "engine": "ENGINE REGISTRY"
+    }
+  }
+}

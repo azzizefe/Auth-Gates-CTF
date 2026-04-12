@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: src/engine/Dockerfile
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./src/configs:/usr/local/bin/configs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  ml-engine:
+    build:
+      context: .
+      dockerfile: src/ml-engine/Dockerfile
+    ports:
+      - "3003:3003"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  replay-engine:
+    build:
+      context: .
+      dockerfile: src/replay-engine/Dockerfile
+    ports:
+      - "3005:3005"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  report-service:
+    build:
+      context: ./src/report-engine
+      dockerfile: Dockerfile
+    ports:
+      - "3004:3004"
+    volumes:
+      - reports_output:/app/reports/output
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  panel:
+    build:
+      context: ./src/panel
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:3001
+        - VITE_WS_URL=ws://localhost:3001/ws
+    ports:
+      - "3000:3000"
+    depends_on:
+      - engine
+      - ml-engine
+    restart: unless-stopped
+
+  playground:
+    build:
+      context: ./src/playground
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    restart: unless-stopped
+
+volumes:
+  reports_output:

@@ -1,0 +1,28 @@
+{
+  "name": "auth-gates-playground",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Educational visualizer for rate-limiting algorithms.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "clsx": "^2.1.0",
+    "firebase": "^12.10.0",
+    "framer-motion": "^11.0.24",
+    "lucide-react": "^0.363.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.12.2",
+    "tailwind-merge": "^2.2.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.2.2"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Legacy Login Burst (code0.rs style)",
+  "protocol": "Http",
+  "url": "http://localhost:8080/api/login",
+  "method": "POST",
+  "auth": "None",
+  "custom_headers": {
+    "Content-Type": "application/json"
+  },
+  "body": "{\"username\": \"admin\", \"password\": \"12345\"}",
+  "phases": [
+    {
+      "label": "Phase 1: Warmup Burst",
+      "count": 10,
+      "concurrency": 2
+    },
+    {
+      "label": "Phase 2: Escalating Pressure",
+      "count": 50,
+      "concurrency": 10
+    },
+    {
+      "label": "Phase 3: High-Frequency Attack",
+      "count": 200,
+      "concurrency": 50
+    }
+  ]
+}

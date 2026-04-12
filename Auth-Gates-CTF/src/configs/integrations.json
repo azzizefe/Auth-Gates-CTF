@@ -1,0 +1,9 @@
+{
+  "webhooks": [],
+  "slack": {
+    "webhook_url": "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX",
+    "enabled": false,
+    "notify_on_critical": true,
+    "notify_on_complete": true
+  }
+}
