@@ -155,6 +155,7 @@ dependencies = [
  "http",
  "ipnet",
  "lazy_static",
+ "num_cpus",
  "rand 0.8.5",
  "reqwest",
  "serde",

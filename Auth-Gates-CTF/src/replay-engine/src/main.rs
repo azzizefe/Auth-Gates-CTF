@@ -115,7 +115,7 @@ async fn run_replay_logic(id: String, original: FinalReport, state: Arc<AppState
 
     for i in 1..=sample_count {
         // Apply random mutation
-        let tech = if i % 2 == 0 { Some(&techniques[i % techniques.len()]) } else { None };
+        let tech = if i % 2 == 0 { Some(&techniques[i as usize % techniques.len()]) } else { None };
         
         let mut url = original.target_url.clone();
         let mut body = None; // In a real scenario we'd use original body if available
