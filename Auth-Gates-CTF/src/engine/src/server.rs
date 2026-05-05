@@ -119,8 +119,8 @@ pub fn create_app() -> Router {
         .route("/health/ready", get(ready_check))
         .route("/api/health", get(health_check))
         .route("/api/v1/health", get(health_check))
-        .route("/api/run", post(run_target).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(5, Duration::from_secs(60)))))
-        .route("/api/telemetry/export", get(export_telemetry).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(20, Duration::from_secs(60)))))
+        .route("/api/run", post(run_target).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(5, Duration::from_secs(60)))))
+        .route("/api/telemetry/export", get(export_telemetry).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(20, Duration::from_secs(60)))))
         .route("/api/telemetry/stats", get(telemetry_stats))
         .route("/api/ml/status", get(ml_status))
         .route("/api/ml/train", post(ml_train))
@@ -146,8 +146,8 @@ pub fn create_app() -> Router {
         .route("/api/ctf/start/:id", post(start_scenario))
         .route("/api/ctf/progress", get(get_all_progress))
         // Probing Routes
-        .route("/api/probe/adaptive", post(probe_adaptive).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
-        .route("/api/probe/websocket", post(probe_websocket).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
+        .route("/api/probe/adaptive", post(probe_adaptive).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
+        .route("/api/probe/websocket", post(probe_websocket).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
         // WAF Routes
         .route("/api/waf/bypass", post(waf_bypass))
         // Session Routes
@@ -325,7 +325,7 @@ async fn run_target(
     state.queued_scans.fetch_add(1, Ordering::SeqCst);
     
     // Acquire permit (Backpressure)
-    let permit = match state.scan_semaphore.try_acquire_owned() {
+    let _permit = match state.scan_semaphore.clone().try_acquire_owned() {
         Ok(p) => p,
         Err(_) => {
             // If we can't acquire immediately, we are "queued" in the semaphore's wait list
