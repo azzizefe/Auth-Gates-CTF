@@ -329,7 +329,7 @@ impl Analyzer {
                 self.log_str(msg_ph, "warning");
 
                 let sem = Arc::new(Semaphore::new(phase.concurrency));
-                let mut futures = FuturesUnordered::new();
+                let mut futures: FuturesUnordered<tokio::task::JoinHandle<Result<crate::analyzer::ReqResult, ()>>> = FuturesUnordered::new();
                 for i in 0..phase.count {
                     let sem = sem.clone();
                     let config_clone = active_config.clone();
