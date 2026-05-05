@@ -15,6 +15,8 @@ use axum::{
     routing::{get, post, delete, put},
     Json, Router,
     middleware::{self, Next},
+    error_handling::HandleErrorLayer,
+    BoxError,
 };
 use crate::storage::repositories::Repositories;
 use crate::commands::queue::CommandExecutor;
@@ -119,8 +121,22 @@ pub fn create_app() -> Router {
         .route("/health/ready", get(ready_check))
         .route("/api/health", get(health_check))
         .route("/api/v1/health", get(health_check))
-        .route("/api/run", post(run_target).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(5, Duration::from_secs(60)))))
-        .route("/api/telemetry/export", get(export_telemetry).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(20, Duration::from_secs(60)))))
+        .route("/api/run", post(run_target).layer(
+            ServiceBuilder::new()
+                .layer(HandleErrorLayer::new(|err: BoxError| async move {
+                    (StatusCode::INTERNAL_SERVER_ERROR, format!("Unhandled error: {}", err))
+                }))
+                .layer(tower::buffer::BufferLayer::new(100))
+                .layer(RateLimitLayer::new(5, Duration::from_secs(60)))
+        ))
+        .route("/api/telemetry/export", get(export_telemetry).layer(
+            ServiceBuilder::new()
+                .layer(HandleErrorLayer::new(|err: BoxError| async move {
+                    (StatusCode::INTERNAL_SERVER_ERROR, format!("Unhandled error: {}", err))
+                }))
+                .layer(tower::buffer::BufferLayer::new(100))
+                .layer(RateLimitLayer::new(20, Duration::from_secs(60)))
+        ))
         .route("/api/telemetry/stats", get(telemetry_stats))
         .route("/api/ml/status", get(ml_status))
         .route("/api/ml/train", post(ml_train))
@@ -146,8 +162,22 @@ pub fn create_app() -> Router {
         .route("/api/ctf/start/:id", post(start_scenario))
         .route("/api/ctf/progress", get(get_all_progress))
         // Probing Routes
-        .route("/api/probe/adaptive", post(probe_adaptive).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
-        .route("/api/probe/websocket", post(probe_websocket).layer(ServiceBuilder::new().layer(tower::buffer::BufferLayer::new(100)).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
+        .route("/api/probe/adaptive", post(probe_adaptive).layer(
+            ServiceBuilder::new()
+                .layer(HandleErrorLayer::new(|err: BoxError| async move {
+                    (StatusCode::INTERNAL_SERVER_ERROR, format!("Unhandled error: {}", err))
+                }))
+                .layer(tower::buffer::BufferLayer::new(100))
+                .layer(RateLimitLayer::new(10, Duration::from_secs(60)))
+        ))
+        .route("/api/probe/websocket", post(probe_websocket).layer(
+            ServiceBuilder::new()
+                .layer(HandleErrorLayer::new(|err: BoxError| async move {
+                    (StatusCode::INTERNAL_SERVER_ERROR, format!("Unhandled error: {}", err))
+                }))
+                .layer(tower::buffer::BufferLayer::new(100))
+                .layer(RateLimitLayer::new(10, Duration::from_secs(60)))
+        ))
         // WAF Routes
         .route("/api/waf/bypass", post(waf_bypass))
         // Session Routes

@@ -110,7 +110,8 @@ fn main() -> anyhow::Result<()> {
                 _ => {
                     print_final_summary(&report);
                     if let Some(path) = args.output {
-                        let md = auth_gates_engine::report::markdown::MarkdownRenderer::render(&report);
+                        let audit_report = auth_gates_engine::report::ReportBuilder::from_final(report).build();
+                        let md = auth_gates_engine::report::markdown::MarkdownRenderer::render(&audit_report);
                         std::fs::write(path, md)?;
                     }
                 }

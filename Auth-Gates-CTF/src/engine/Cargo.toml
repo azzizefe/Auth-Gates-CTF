@@ -51,6 +51,7 @@ tower = { version = "0.4", features = ["limit", "util", "buffer"] }
 validator = { version = "0.18", features = ["derive"] }
 thiserror = "1.0"
 ipnet = "2.9"
+num_cpus = "1.16"
 utoipa = { version = "4.2", features = ["axum_extras"] }
 utoipa-swagger-ui = { version = "4", features = ["axum"] }
 
