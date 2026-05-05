@@ -47,7 +47,7 @@ fn main() -> anyhow::Result<()> {
         let args = config::Args::parse();
 
         // Handle Report Comparison
-        if let Some(reports) = args.compare {
+        if let Some(ref reports) = args.compare {
             if reports.len() == 2 {
                 info!("Comparing reports: {} and {}", reports[0], reports[1]);
                 let old_content = std::fs::read_to_string(&reports[0])?;
