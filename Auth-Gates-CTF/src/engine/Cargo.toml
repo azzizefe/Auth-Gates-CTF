@@ -30,7 +30,7 @@ url = "2.4"
 base64 = "0.21"
 http = "0.2"
 axum = { version = "0.6", features = ["ws", "macros"] }
-tower-http = { version = "0.4", features = ["cors"] }
+tower-http = { version = "0.4", features = ["cors", "limit"] }
 tokio-stream = "0.1"
 async-trait = "0.1"
 lazy_static = "1.4"
@@ -52,7 +52,7 @@ validator = { version = "0.18", features = ["derive"] }
 thiserror = "1.0"
 ipnet = "2.9"
 utoipa = { version = "4.2", features = ["axum_extras"] }
-utoipa-swagger-ui = { version = "5", features = ["axum"] }
+utoipa-swagger-ui = { version = "4", features = ["axum"] }
 
 [dev-dependencies]
 wiremock = "0.5"
