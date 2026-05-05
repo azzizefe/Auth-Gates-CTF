@@ -81,7 +81,53 @@ pub struct SecuritySettings {
 }
 
 lazy_static! {
-    pub static ref SETTINGS: ArcSwap<Settings> = ArcSwap::from_pointee(load_settings().expect("Failed to load settings"));
+    pub static ref SETTINGS: ArcSwap<Settings> = ArcSwap::from_pointee(
+        load_settings().unwrap_or_else(|_| Settings {
+            server: ServerSettings {
+                host: "0.0.0.0".into(),
+                port: 8080,
+                logs_dir: "logs".into(),
+                reports_dir: "reports".into(),
+            },
+            engine: EngineSettings {
+                default_timeout_ms: 10000,
+                max_redirects: 5,
+                user_agent: "Auth-Gates-Analyzer/1.0".into(),
+                connection_pool_size: 100,
+                pool_max_idle_per_host: 10,
+                pool_idle_timeout_secs: 90,
+                tcp_keepalive_secs: 60,
+                connection_verbose: false,
+            },
+            ml: MlSettings {
+                latency_sigma: 2.0,
+                size_sigma: 2.0,
+                status_sigma: 3.0,
+                window_size: 50,
+                ewma_alpha: 0.3,
+            },
+            report: ReportSettings {
+                output_dir: "reports".into(),
+                max_reports: 100,
+                auto_generate: true,
+            },
+            ctf: CtfSettings {
+                mock_server_port: 9090,
+                scenario_dir: "scenarios".into(),
+            },
+            security: SecuritySettings {
+                allow_private_ips: false,
+                max_payload_size: 1048576,
+                api_key: None,
+                api_keys: None,
+            },
+            logging: LoggingSettings {
+                level: "info".into(),
+                json_output: false,
+                file_logging: false,
+            },
+        })
+    );
 }
 
 pub fn get_settings() -> Arc<Settings> {
