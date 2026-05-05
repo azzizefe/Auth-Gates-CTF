@@ -194,7 +194,7 @@ impl TokenExtractor {
     }
 }
 
-fn decode_jwt_simple(token: &str) -> Option<JwtPayload> {
+pub(crate) fn decode_jwt_simple(token: &str) -> Option<JwtPayload> {
     let parts: Vec<&str> = token.split('.').collect();
     if parts.len() != 3 { return None; }
 

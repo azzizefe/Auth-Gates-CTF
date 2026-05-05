@@ -58,3 +58,4 @@ utoipa-swagger-ui = { version = "4", features = ["axum"] }
 [dev-dependencies]
 wiremock = "0.5"
 tokio-test = "0.4"
+hyper = { version = "0.14", features = ["full"] }
