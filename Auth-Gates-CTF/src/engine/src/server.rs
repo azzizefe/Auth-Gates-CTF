@@ -119,8 +119,8 @@ pub fn create_app() -> Router {
         .route("/health/ready", get(ready_check))
         .route("/api/health", get(health_check))
         .route("/api/v1/health", get(health_check))
-        .route("/api/run", post(run_target).layer(ServiceBuilder::new().layer(RateLimitLayer::new(5, Duration::from_secs(60)))))
-        .route("/api/telemetry/export", get(export_telemetry).layer(ServiceBuilder::new().layer(RateLimitLayer::new(20, Duration::from_secs(60)))))
+        .route("/api/run", post(run_target).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(5, Duration::from_secs(60)))))
+        .route("/api/telemetry/export", get(export_telemetry).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(20, Duration::from_secs(60)))))
         .route("/api/telemetry/stats", get(telemetry_stats))
         .route("/api/ml/status", get(ml_status))
         .route("/api/ml/train", post(ml_train))
@@ -146,8 +146,8 @@ pub fn create_app() -> Router {
         .route("/api/ctf/start/:id", post(start_scenario))
         .route("/api/ctf/progress", get(get_all_progress))
         // Probing Routes
-        .route("/api/probe/adaptive", post(probe_adaptive).layer(ServiceBuilder::new().layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
-        .route("/api/probe/websocket", post(probe_websocket).layer(ServiceBuilder::new().layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
+        .route("/api/probe/adaptive", post(probe_adaptive).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
+        .route("/api/probe/websocket", post(probe_websocket).layer(ServiceBuilder::new().buffer(100).layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
         // WAF Routes
         .route("/api/waf/bypass", post(waf_bypass))
         // Session Routes
@@ -612,7 +612,7 @@ async fn generate_report(
 
 async fn get_reports(State(state): State<AppState>) -> impl IntoResponse {
     match state.repos.reports.list().await {
-        Ok(list) => Json::<Vec<_>>(list).into_response(),
+        Ok(list) => Json::<Vec<crate::report::AuditReport>>(list).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
@@ -993,7 +993,7 @@ async fn export_report_nmap(
 
 async fn list_scans(State(state): State<AppState>) -> impl IntoResponse {
     match state.repos.scans.list().await {
-        Ok(list) => Json::<Vec<_>>(list).into_response(),
+        Ok(list) => Json::<Vec<crate::storage::scan_history::ScanRecord>>(list).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
@@ -1034,7 +1034,7 @@ async fn add_target(
         t.id = uuid::Uuid::new_v4().to_string();
     }
     match state.repos.targets.save(t.clone()).await {
-        Ok(_) => (StatusCode::CREATED, Json(t)).into_response(),
+        Ok(_) => (StatusCode::CREATED, Json(t.clone())).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
