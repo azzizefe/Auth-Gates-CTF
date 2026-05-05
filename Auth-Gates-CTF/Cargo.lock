@@ -153,6 +153,7 @@ dependencies = [
  "hex",
  "hmac",
  "http",
+ "hyper",
  "ipnet",
  "lazy_static",
  "num_cpus",
