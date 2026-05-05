@@ -21,7 +21,8 @@ import {
     FileText,
     Wand2,
     Cpu,
-    Flag
+    Flag,
+    Layout
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AnomalyDashboard from './components/AnomalyDashboard';
@@ -31,7 +32,6 @@ import CommandPalette from './components/CommandPalette';
 import PluginInventory from './components/PluginInventory';
 import CTFMode from './components/CTF/CTFMode';
 import { useAnomalyStream } from './hooks/useAnomalyStream';
-import { useTheme } from './context/ThemeContext';
 import { useSettings } from './hooks/useSettings';
 import ScanHistoryView from './components/ScanHistoryView';
 import TargetManagerView from './components/TargetManagerView';
@@ -67,11 +67,41 @@ interface Target {
 // INITIAL_TARGETS moved to backend config
 const INITIAL_TARGETS: Target[] = [];
 
+// 1. Helper Components
+const NavButton: React.FC<{
+    active: boolean; 
+    onClick: () => void; 
+    icon: any; 
+    children: React.ReactNode;
+    color?: 'blue' | 'emerald' | 'yellow' | 'orange' | 'red';
+    badge?: number;
+}> = ({ active, onClick, icon: Icon, children, color = 'blue', badge }) => {
+    const colorClasses = {
+        blue: active ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-500 hover:text-blue-400 hover:bg-blue-500/5',
+        emerald: active ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/5',
+        yellow: active ? 'bg-yellow-600 text-black shadow-lg shadow-yellow-600/20' : 'text-slate-500 hover:text-yellow-400 hover:bg-yellow-500/5',
+        orange: active ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/20' : 'text-slate-500 hover:text-orange-400 hover:bg-orange-500/5',
+        red: active ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'text-slate-500 hover:text-red-400 hover:bg-red-500/5',
+    };
+
+    return (
+        <button 
+            onClick={onClick}
+            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 border border-transparent ${colorClasses[color]} ${active ? 'border-white/10' : ''}`}
+        >
+            <Icon className={`w-3.5 h-3.5 ${active ? '' : 'opacity-50'}`} />
+            {children}
+            {badge !== undefined && badge > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 bg-red-500 text-white text-[8px] rounded-full animate-pulse">{badge}</span>
+            )}
+        </button>
+    );
+};
+
 const App = () => {
     // 1. Basic Context & Config Hooks
     const { t } = useTranslation();
     const { settings } = useSettings();
-    const { theme, toggleTheme } = useTheme();
     const { addNotification } = useNotifications();
     
     const wsUrl = settings.wsUrl;
@@ -87,6 +117,7 @@ const App = () => {
         rejected: number,
         breakdown: Record<string, number>,
         total: number,
+        active_scans: number,
         latencySamples: number[],
         securityHeaders: [string, string][]
     }>({ 
@@ -94,6 +125,7 @@ const App = () => {
         rejected: 0, 
         breakdown: {}, 
         total: 0, 
+        active_scans: 0,
         latencySamples: [], 
         securityHeaders: [] 
     });
@@ -250,7 +282,7 @@ const App = () => {
     const startAnalysis = useCallback(async () => {
         if (!activeTarget) return;
         setIsRunning(true);
-        setStats({ accepted: 0, rejected: 0, breakdown: {}, total: 0, latencySamples: [], securityHeaders: [] });
+        setStats({ accepted: 0, rejected: 0, breakdown: {}, total: 0, active_scans: 0, latencySamples: [], securityHeaders: [] });
         setLogs([]);
         setLastWafDetected(null);
         setAiCommentary("ATTACK INITIALIZED. SCANNING FOR RATE LIMIT BOUNDARIES...");
@@ -328,6 +360,7 @@ const App = () => {
                     accepted,
                     rejected,
                     total,
+                    active_scans: 0,
                     breakdown: report.status_breakdown || {},
                     latencySamples: report.latency_samples || [],
                     securityHeaders: report.security_headers || []
@@ -452,88 +485,78 @@ const App = () => {
             </div>
 
             {/* Header */}
-            <header className="h-16 border-b border-white/5 bg-[#0a0d14]/95 backdrop-blur-md flex items-center justify-between px-6 shrink-0 z-[60] relative overflow-hidden">
+            <header className="h-20 border-b border-white/5 bg-[#0a0d14]/95 backdrop-blur-md flex items-center justify-between px-8 shrink-0 z-[60] relative overflow-hidden">
                 <div className="absolute inset-0 bg-blue-500/5 opacity-50"></div>
-                {/* Left: Logo */}
-                <div className="flex items-center gap-4 relative">
-                    <div className="relative group">
+                
+                {/* Left Section: Logo & Status */}
+                <div className="flex items-center gap-6 z-10 w-1/4">
+                    <div className="relative group cursor-pointer" onClick={() => setActiveView('dashboard')}>
                         <div className="absolute inset-0 bg-blue-500 blur-lg opacity-20 animate-pulse"></div>
-                        <div className="relative bg-gradient-to-br from-blue-600 to-blue-800 p-2 rounded-xl border border-blue-400/30">
+                        <div className="relative bg-gradient-to-br from-blue-600 to-blue-800 p-2.5 rounded-xl border border-blue-400/30 shadow-lg shadow-blue-500/20">
                             <Activity className="w-6 h-6 text-white" />
                         </div>
                     </div>
                     <div>
-                        <h1 className="text-white font-black tracking-tighter text-xl">AUTH <span className="text-blue-500">GATES</span></h1>
+                        <h1 className="text-white font-black tracking-tighter text-xl leading-none mb-1">AUTH <span className="text-blue-500">GATES</span></h1>
                         <div className="flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-ping"></span>
-                            <p className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-bold">{t('dashboard.status.engine_connected')}: 8080</p>
+                            <div className="flex gap-0.5">
+                                <span className="w-1 h-1 bg-green-500 rounded-full animate-ping"></span>
+                                <span className="w-1 h-1 bg-green-500 rounded-full opacity-50"></span>
+                            </div>
+                            <p className="text-[9px] text-slate-500 uppercase tracking-[0.2em] font-black">{t('dashboard.status.engine_connected')}: 8080</p>
                         </div>
                     </div>
                 </div>
 
-                {/* Center: AI Analyst + Nav */}
-                <div className="flex items-center gap-3 mx-auto">
-                    {/* AI Analyst Terminal */}
-                    <div className="hidden lg:flex flex-col gap-0.5 bg-black/40 border border-white/5 rounded-lg px-4 py-1.5 w-56 backdrop-blur-md relative group overflow-hidden mr-4">
-                        <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                        <div className="flex items-center justify-between pointer-events-none">
+                {/* Center Section: Navigation (Perfectly Centered) */}
+                <div className="flex items-center gap-1 bg-white/[0.03] border border-white/5 p-1 rounded-2xl z-10">
+                    <NavButton active={activeView === 'dashboard'} onClick={() => setActiveView('dashboard')} icon={Layout}>{t('nav.dashboard')}</NavButton>
+                    <NavButton active={activeView === 'telemetry'} onClick={() => setActiveView('telemetry')} icon={TerminalIcon}>TELEMETRY</NavButton>
+                    <NavButton active={activeView === 'heatmap'} onClick={() => setActiveView('heatmap')} icon={BarChart3}>HEATMAP</NavButton>
+                    <NavButton active={activeView === 'anomalies'} onClick={() => setActiveView('anomalies')} icon={ShieldAlert} badge={anomalies.length}>{t('nav.anomalies')}</NavButton>
+                    <NavButton active={activeView === 'reports'} onClick={() => setActiveView('reports')} icon={FileText}>{t('nav.reports')}</NavButton>
+                    <div className="w-px h-4 bg-white/10 mx-1"></div>
+                    <NavButton active={activeView === 'targets'} onClick={() => setActiveView('targets')} icon={Database} color="emerald">{t('nav.targets')}</NavButton>
+                    <NavButton active={activeView === 'replay-lab'} onClick={() => setActiveView('replay-lab')} icon={Zap} color="yellow">{t('nav.replay')}</NavButton>
+                    <NavButton active={activeView === 'ctf'} onClick={() => setActiveView('ctf')} icon={Flag} color="orange">{t('nav.training')}</NavButton>
+                </div>
+
+                {/* Right Section: AI Analyst & System Controls */}
+                <div className="flex items-center gap-4 z-10 w-1/4 justify-end">
+                    <div className="hidden xl:flex flex-col items-end gap-0.5 bg-blue-500/5 border border-blue-500/10 rounded-xl px-4 py-2 min-w-[180px] backdrop-blur-md relative group overflow-hidden">
+                        <div className="flex items-center gap-2 mb-1 w-full justify-end">
+                            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></div>
                             <span className="text-[8px] font-black text-blue-500 uppercase tracking-[0.3em]">{t('dashboard.ai.insight')}</span>
                         </div>
-                        <div className="text-[10px] font-mono text-blue-400 truncate uppercase tracking-widest italic animate-[pulse_4s_infinite]">
+                        <div className="text-[10px] font-mono text-slate-300 truncate uppercase tracking-widest italic text-right w-full">
                             {aiCommentary}
                         </div>
                     </div>
-
-                    <button onClick={() => setActiveView('dashboard')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${activeView === 'dashboard' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}>{t('nav.dashboard')}</button>
-                    <button onClick={() => setActiveView('telemetry')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'telemetry' ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><TerminalIcon className="w-3 h-3" />TELEMETRY</button>
-                    <button onClick={() => setActiveView('heatmap')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'heatmap' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><BarChart3 className="w-3 h-3" />HEATMAP</button>
-                    <button onClick={() => setActiveView('anomalies')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'anomalies' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><ShieldAlert className="w-3 h-3" />{t('nav.anomalies')}{anomalies.length > 0 && <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>}</button>
-                    <button onClick={() => setActiveView('reports')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'reports' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><FileText className="w-3 h-3" />{t('nav.reports')}</button>
-                    <button onClick={() => setActiveView('targets')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'targets' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><Database className="w-3 h-3 text-emerald-400" />{t('nav.targets')}</button>
-                    <button onClick={() => setActiveView('replay-lab')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'replay-lab' ? 'bg-yellow-600 text-black shadow-lg shadow-yellow-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><Zap className="w-3 h-3 text-yellow-500" />{t('nav.replay')}</button>
-                    <button onClick={() => setActiveView('plugin-intelligence')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'plugin-intelligence' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><Cpu className="w-3 h-3 text-indigo-400" />{t('nav.plugins')}</button>
-                    <button onClick={() => setActiveView('payload-lab')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'payload-lab' ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><Wand2 className="w-3 h-3 text-purple-400" />{t('nav.payloads')}</button>
-                    <button onClick={() => setActiveView('settings')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'settings' ? 'bg-slate-700 text-white shadow-lg shadow-slate-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><Settings className="w-3 h-3 text-slate-300" />{t('nav.settings')}</button>
-                    <button onClick={() => setActiveView('ctf')} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeView === 'ctf' ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/20' : 'bg-white/5 text-slate-500 hover:text-slate-300'}`}><Flag className="w-3 h-3 text-orange-400" />{t('nav.training')}</button>
-                    <a href="http://localhost:3003" target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-white/5 text-slate-500 hover:text-blue-400 text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 border border-transparent hover:border-blue-500/30"><Activity className="w-3 h-3" />{t('nav.playground')}</a>
-                </div>
-
-                {/* Right: Status + Actions */}
-                <div className="flex items-center gap-4 relative">
-                    <div className="hidden md:flex items-center gap-4">
-                        <div className="flex flex-col items-end">
-                            <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">{t('dashboard.status.integrity')}</span>
-                            <span className={`text-[10px] font-black uppercase tracking-tighter ${healthStatus === 'nominal' ? 'text-green-500' : healthStatus === 'degraded' ? 'text-yellow-500' : 'text-red-500'}`}>
-                                {t(`common.${healthStatus}`)}
-                            </span>
-                        </div>
-                        <div className="flex flex-col items-end border-l border-white/10 pl-4">
-                            <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">{t('dashboard.status.telemetry')}</span>
-                            <span className={`text-[10px] font-black uppercase tracking-tighter ${wsStatus === 'connected' ? 'text-blue-400' : wsStatus === 'reconnecting' ? 'text-yellow-500 animate-pulse' : 'text-slate-600'}`}>
-                                {wsStatus}
-                            </span>
-                        </div>
-                        <button onClick={toggleTheme} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-slate-400 hover:text-white">
-                            <Zap className={`w-3 h-3 ${theme === 'dark' ? 'text-yellow-500' : 'text-blue-500'}`} />
-                            <div className={`w-7 h-3.5 rounded-full relative transition-colors ${theme === 'dark' ? 'bg-blue-600' : 'bg-slate-700'}`}>
-                                <div className={`absolute top-0.5 w-2.5 h-2.5 bg-white rounded-full transition-all ${theme === 'dark' ? 'right-0.5' : 'left-0.5'}`}></div>
-                            </div>
+                    
+                    <div className="flex items-center gap-2">
+                        <button 
+                            onClick={() => setActiveView('settings')}
+                            className={`p-2.5 rounded-xl border transition-all ${activeView === 'settings' ? 'bg-slate-700 border-slate-500 text-white' : 'bg-white/5 border-white/5 text-slate-500 hover:text-white hover:bg-white/10'}`}
+                        >
+                            <Settings className="w-5 h-5" />
                         </button>
+                        <a 
+                            href="http://localhost:3003" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="p-2.5 rounded-xl bg-blue-600/10 border border-blue-500/20 text-blue-500 hover:bg-blue-600 hover:text-white transition-all shadow-lg shadow-blue-900/20"
+                        >
+                            <Activity className="w-5 h-5" />
+                        </a>
                     </div>
-                    <button 
-                        onClick={() => setIsModalOpen(true)}
-                        className="group relative overflow-hidden bg-white/5 hover:bg-white/10 text-white px-5 py-2 rounded-lg border border-white/10 transition-all flex items-center gap-2"
-                    >
-                        <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-blue-500/10 to-blue-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-                        <Plus className="w-4 h-4 text-blue-500" /> <span className="text-xs font-bold">{t('dashboard.actions.new_target')}</span>
-                    </button>
-                    <NotificationCenter />
                 </div>
             </header>
 
-            <div className="flex flex-1 overflow-hidden">
-                {/* Left Sidebar */}
-                <aside className="w-72 border-r border-white/5 bg-[#080a0f] flex flex-col">
+            <div className="flex-1 flex overflow-hidden relative">
+                <TacticalOverlay isRunning={stats.active_scans > 0} />
+                
+                {/* Sidebar */}
+                <aside className="w-64 border-r border-white/5 bg-[#0a0d14]/90 backdrop-blur-xl flex flex-col shrink-0 z-50">
                     <div className="p-4 border-b border-white/5 flex items-center justify-between">
                         <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
                             <Database className="w-3.5 h-3.5 text-blue-500" /> {t('nav.targets')}
