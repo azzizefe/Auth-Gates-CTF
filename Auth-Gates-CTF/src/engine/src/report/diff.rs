@@ -19,7 +19,7 @@ pub fn compare_reports(old: &FinalReport, new: &FinalReport) {
     // Latency Delta
     let lat_diff = new.avg_latency - old.avg_latency;
     let lat_color = if lat_diff < 0.0 { "green" } else { "red" };
-    println!("Avg Latency: {:.2}ms -> {:.2}ms ({:+.2}ms)", old.avg_latency, new.avg_latency, lat_diff.color(lat_color));
+    println!("Avg Latency: {:.2}ms -> {:.2}ms ({})", old.avg_latency, new.avg_latency, format!("{:+.2}ms", lat_diff).color(lat_color));
 
     // WAF Detection Delta
     if old.rate_limited != new.rate_limited {

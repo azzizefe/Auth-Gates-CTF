@@ -2,6 +2,7 @@ use async_trait::async_trait;
 use anyhow::Result;
 use crate::report::{FinalReport, ReportBuilder};
 use crate::storage::repositories::Repositories;
+use crate::storage::Repository;
 use super::{Command, CommandResult};
 use std::sync::Arc;
 

@@ -1,6 +1,9 @@
 use tracing::info;
 use crate::events::{AppEvent, EventBus};
 use crate::report::LiveUpdate;
+use serde::{Deserialize, Serialize};
+use reqwest::Client;
+use std::time::{Duration, Instant};
 
 
 /// Available bypass techniques.
@@ -150,14 +153,12 @@ impl BypassTester {
         let payloads = Self::generate_payloads();
         let mut results = Vec::new();
 
-        let log = |status: u16, elapsed: f64| {
+        let log = |msg: String| {
             if let Some(bus) = event_bus {
-                bus.emit(AppEvent::LiveUpdate(LiveUpdate {
-                    id: 0,
-                    status,
-                    elapsed_ms: elapsed,
-                    waf_detected: status == 403 || status == 429,
-                }));
+                bus.emit(AppEvent::Log {
+                    msg,
+                    level: "info".to_string(),
+                });
             }
         };
 
@@ -198,7 +199,7 @@ impl BypassTester {
                 response_preview: body_preview,
             };
 
-            log(status, elapsed);
+            log(format!("Attempt: {} -> Status: {}, Time: {}ms", technique, status, elapsed));
 
             info!(
                 technique = %technique,

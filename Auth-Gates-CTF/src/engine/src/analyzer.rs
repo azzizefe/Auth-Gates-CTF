@@ -11,6 +11,7 @@ use reqwest::{Client, Method};
 use tracing::{info, warn, error};
 use crate::events::{AppEvent, EventBus};
 use crate::storage::repositories::Repositories;
+use crate::storage::Repository;
 
 
 use crate::auth::AuthMethod;
@@ -41,7 +42,7 @@ pub enum Protocol {
 pub struct TargetConfig {
     pub name: String,
     pub protocol: Protocol,
-    #[validate(custom = "validate_target_url")]
+    #[validate(custom(function = validate_target_url))]
     pub url: String,
     #[serde(with = "method_serde")]
     pub method: Method,
@@ -49,7 +50,7 @@ pub struct TargetConfig {
     pub custom_headers: HashMap<String, String>,
     pub body: Option<String>,
     pub evasion_profile: EvasionProfile,
-    #[validate(recursive)]
+    #[validate(nested)]
     pub phases: Vec<PhaseConfig>,
     pub pre_test_login: Option<Box<TargetConfig>>,
 }
@@ -107,7 +108,7 @@ pub struct Analyzer {
 
 impl Default for Analyzer {
     fn default() -> Self {
-        Self::new()
+        Self::new(Arc::new(EventBus::new()), Arc::new(Repositories::new()))
     }
 }
 
@@ -219,9 +220,7 @@ impl Analyzer {
             }
 
             self.broadcast(AppEvent::AnomalyDetected {
-                timestamp: detail.timestamp,
                 metric: detail.metric.clone(),
-                value: detail.value,
                 score: detail.score,
                 severity: detail.severity,
             });

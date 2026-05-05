@@ -1,4 +1,5 @@
-use crate::analyzer::{Analyzer, TargetConfig};
+use crate::analyzer::{Analyzer, TargetConfig, Protocol, PhaseConfig};
+use crate::storage::Repository;
 use crate::plugins::REGISTRY;
 use crate::events::{AppEvent, EventBus};
 use crate::report::{EngineMessage, FinalReport, ReportRepository};
@@ -118,8 +119,8 @@ pub fn create_app() -> Router {
         .route("/health/ready", get(ready_check))
         .route("/api/health", get(health_check))
         .route("/api/v1/health", get(health_check))
-        .route("/api/run", post(run_target).layer(RateLimitLayer::new(5, Duration::from_secs(60))))
-        .route("/api/telemetry/export", get(export_telemetry).layer(RateLimitLayer::new(20, Duration::from_secs(60))))
+        .route("/api/run", post(run_target).layer(ServiceBuilder::new().layer(RateLimitLayer::new(5, Duration::from_secs(60)))))
+        .route("/api/telemetry/export", get(export_telemetry).layer(ServiceBuilder::new().layer(RateLimitLayer::new(20, Duration::from_secs(60)))))
         .route("/api/telemetry/stats", get(telemetry_stats))
         .route("/api/ml/status", get(ml_status))
         .route("/api/ml/train", post(ml_train))
@@ -145,8 +146,8 @@ pub fn create_app() -> Router {
         .route("/api/ctf/start/:id", post(start_scenario))
         .route("/api/ctf/progress", get(get_all_progress))
         // Probing Routes
-        .route("/api/probe/adaptive", post(probe_adaptive).layer(RateLimitLayer::new(10, Duration::from_secs(60))))
-        .route("/api/probe/websocket", post(probe_websocket).layer(RateLimitLayer::new(10, Duration::from_secs(60))))
+        .route("/api/probe/adaptive", post(probe_adaptive).layer(ServiceBuilder::new().layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
+        .route("/api/probe/websocket", post(probe_websocket).layer(ServiceBuilder::new().layer(RateLimitLayer::new(10, Duration::from_secs(60)))))
         // WAF Routes
         .route("/api/waf/bypass", post(waf_bypass))
         // Session Routes
@@ -234,10 +235,7 @@ async fn runtime_metrics() -> impl IntoResponse {
     let handle = tokio::runtime::Handle::current();
     let metrics = handle.metrics();
     Json(serde_json::json!({
-        "active_tasks_count": metrics.active_tasks_count(),
         "worker_count": metrics.num_workers(),
-        "parked_at_count": 0, // Placeholder as specific metric not directly available in this API
-        "budget_forced_yield_count": metrics.budget_forced_yield_count(),
         "timestamp": chrono::Utc::now().to_rfc3339()
     }))
 }
@@ -311,7 +309,7 @@ async fn run_target(
     if let Err(e) = payload.config.validate() {
         return (StatusCode::BAD_REQUEST, Json(serde_json::json!({
             "error": "Security Restriction / Validation Failed",
-            "details": e.to_string()
+            "details": String::from(e.to_string())
         }))).into_response();
     }
 
@@ -368,7 +366,7 @@ async fn run_target(
     Json(RunTargetResponse {
         success: result.is_ok(),
         report: Some(report),
-    })
+    }).into_response()
 }
 
 async fn ws_handler(ws: WebSocketUpgrade, State(state): State<AppState>) -> impl IntoResponse {
@@ -614,8 +612,8 @@ async fn generate_report(
 
 async fn get_reports(State(state): State<AppState>) -> impl IntoResponse {
     match state.repos.reports.list().await {
-        Ok(list) => Json(list).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Ok(list) => Json::<Vec<_>>(list).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -630,11 +628,11 @@ async fn export_report_markdown(
                 .header(header::CONTENT_TYPE, "text/markdown")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_{}.md\"", id))
                 .body(axum::body::Body::from(md))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -649,11 +647,11 @@ async fn export_report_html(
                 .header(header::CONTENT_TYPE, "text/html")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_{}.html\"", id))
                 .body(axum::body::Body::from(html))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -668,11 +666,11 @@ async fn export_report_json(
                 .header(header::CONTENT_TYPE, "application/json")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_{}.json\"", id))
                 .body(axum::body::Body::from(json))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -687,11 +685,11 @@ async fn export_report_sarif(
                 .header(header::CONTENT_TYPE, "application/sarif+json")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_{}.sarif\"", id))
                 .body(axum::body::Body::from(sarif))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -776,7 +774,7 @@ async fn probe_adaptive(
     let max_rps = req.max_rps.unwrap_or(200);
     let max_iter = req.max_iterations.unwrap_or(20);
     let prober = crate::probing::adaptive::AdaptiveProber::new(min_rps, max_rps, max_iter);
-    let result = prober.run(&req.target, Some(&state.tx)).await;
+    let result = prober.run(&req.target, Some(&state.event_bus)).await;
     Json(serde_json::json!({ "success": true, "result": result }))
 }
 
@@ -784,7 +782,7 @@ async fn probe_websocket(
     State(state): State<AppState>,
     Json(req): Json<crate::probing::ws_prober::WsProbeConfig>,
 ) -> impl IntoResponse {
-    let result = crate::probing::ws_prober::WsDeepProber::run(&req, Some(&state.tx)).await;
+    let result = crate::probing::ws_prober::WsDeepProber::run(&req, Some(&state.event_bus)).await;
     Json(serde_json::json!({ "success": true, "result": result }))
 }
 
@@ -796,7 +794,7 @@ async fn waf_bypass(
 ) -> impl IntoResponse {
     let tester = crate::waf::bypass::BypassTester::new();
     let baseline = req.baseline_status.unwrap_or(403);
-    let report = tester.run(&req.url, baseline, Some(&state.tx)).await;
+    let report = tester.run(&req.url, baseline, Some(&state.event_bus)).await;
     Json(serde_json::json!({ "success": true, "report": report }))
 }
 
@@ -945,11 +943,11 @@ async fn export_report_junit(
                 .header(header::CONTENT_TYPE, "application/xml")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_{}.xml\"", id))
                 .body(axum::body::Body::from(xml))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -964,11 +962,11 @@ async fn export_report_csv(
                 .header(header::CONTENT_TYPE, "text/csv")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_{}.csv\"", id))
                 .body(axum::body::Body::from(csv))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -983,11 +981,11 @@ async fn export_report_nmap(
                 .header(header::CONTENT_TYPE, "application/xml")
                 .header(header::CONTENT_DISPOSITION, format!("attachment; filename=\"report_nmap_{}.xml\"", id))
                 .body(axum::body::Body::from(xml))
-                .unwrap_or_else(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Failed to build response").into_response())
+                .unwrap()
                 .into_response()
         }
         Ok(None) => (StatusCode::NOT_FOUND, "Report not found").into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -995,8 +993,8 @@ async fn export_report_nmap(
 
 async fn list_scans(State(state): State<AppState>) -> impl IntoResponse {
     match state.repos.scans.list().await {
-        Ok(list) => Json(list).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Ok(list) => Json::<Vec<_>>(list).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -1013,8 +1011,8 @@ async fn delete_scan(
 
 async fn list_targets(State(state): State<AppState>) -> impl IntoResponse {
     match state.repos.targets.list().await {
-        Ok(list) => Json(list).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Ok(list) => Json::<Vec<_>>(list).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -1037,7 +1035,7 @@ async fn add_target(
     }
     match state.repos.targets.save(t.clone()).await {
         Ok(_) => (StatusCode::CREATED, Json(t)).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -1049,7 +1047,7 @@ async fn update_target(
     t.id = id;
     match state.repos.targets.save(t).await {
         Ok(_) => StatusCode::OK.into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, String::from(e.to_string())).into_response(),
     }
 }
 
@@ -1090,10 +1088,6 @@ async fn update_engine_config(Json(new_settings): Json<crate::config::Settings>)
     StatusCode::OK
 }
 
-async fn get_integrations_config() -> impl IntoResponse {
-    // Dummy handler for now if not found elsewhere
-    Json(serde_json::json!({ "integrations": [] }))
-}
 
 // ─── Security Middleware ──────────────────────────────────────────
 

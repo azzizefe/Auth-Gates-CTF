@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use crate::storage::json_repo::Identifiable;
 
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Target {
     pub id: String,
     pub name: String,

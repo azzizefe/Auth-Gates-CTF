@@ -123,7 +123,7 @@ impl WsAnalyzer {
         };
 
         let log_str = |msg: String, level: &str| {
-            broadcast(EngineMessage::Log {
+            broadcast(AppEvent::Log {
                 msg,
                 level: level.to_string(),
             });

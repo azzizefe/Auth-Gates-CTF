@@ -6,6 +6,7 @@ use crate::report::FinalReport;
 use crate::storage::json_repo::Identifiable;
 
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScanRecord {
     pub id: String,
     pub target_name: String,

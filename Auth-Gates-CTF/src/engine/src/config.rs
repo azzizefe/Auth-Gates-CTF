@@ -1,4 +1,5 @@
 use arc_swap::ArcSwap;
+use lazy_static::lazy_static;
 use crate::analyzer::{PhaseConfig, Protocol, TargetConfig};
 use crate::payloads::EvasionProfile;
 use crate::auth::AuthMethod;

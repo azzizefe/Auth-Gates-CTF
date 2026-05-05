@@ -38,6 +38,7 @@ pub enum AppEvent {
     },
     LiveUpdate(LiveUpdate),
     FinalReport(FinalReport),
+    Log { msg: String, level: String },
 }
 
 pub struct EventBus {
