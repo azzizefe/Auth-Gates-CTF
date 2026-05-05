@@ -190,7 +190,7 @@ impl WsAnalyzer {
                 log_str(msg_ph, "info");
 
                 let sem = Arc::new(tokio::sync::Semaphore::new(phase.concurrency));
-                let mut handles = Vec::new();
+                let mut handles: Vec<tokio::task::JoinHandle<Result<(u16, f64), ()>>> = Vec::new();
 
                 for i in 1..=phase.count {
                     let sem = sem.clone();
