@@ -12,6 +12,7 @@ export interface AnomalyEvent {
 export const useAnomalyStream = (wsUrl: string, onMessage?: (msg: any) => void) => {
     const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
     const [status, setStatus] = useState<'connected' | 'reconnecting' | 'disconnected'>('disconnected');
+    const reconnectCount = useRef(0);
     const onMessageRef = useRef(onMessage);
     useEffect(() => {
         onMessageRef.current = onMessage;

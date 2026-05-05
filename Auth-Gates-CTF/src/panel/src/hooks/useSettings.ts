@@ -15,14 +15,21 @@ const DEFAULT_SETTINGS: Settings = {
     language: 'tr',
     defaultTimeout: 5000,
     showAnimations: true,
-    wsUrl: 'ws://localhost:3001/ws',
-    apiUrl: 'http://localhost:3001',
+    wsUrl: `ws://${window.location.host}/ws`,
+    apiUrl: `${window.location.protocol}//${window.location.host}`,
 };
 
 export const useSettings = () => {
     const [settings, setSettings] = useState<Settings>(() => {
         const stored = localStorage.getItem('auth-gates-settings');
-        return stored ? { ...DEFAULT_SETTINGS, ...JSON.parse(stored) } : DEFAULT_SETTINGS;
+        const parsed = stored ? JSON.parse(stored) : {};
+        
+        // Migrate/Force update URLs to use relative proxy if they are hardcoded to old ports
+        if (!stored || parsed.apiUrl?.includes(':3001') || parsed.apiUrl?.includes(':8080')) {
+            return { ...DEFAULT_SETTINGS, ...parsed, wsUrl: DEFAULT_SETTINGS.wsUrl, apiUrl: DEFAULT_SETTINGS.apiUrl };
+        }
+        
+        return { ...DEFAULT_SETTINGS, ...parsed };
     });
 
     useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
     Shield,
     ShieldAlert,
@@ -106,7 +106,6 @@ const App = () => {
         'dashboard' | 'anomalies' | 'reports' | 'replay-lab' | 'telemetry' |
         'heatmap' | 'targets' | 'plugin-intelligence' | 'payload-lab' | 'settings' | 'ctf'
     >('dashboard');
-    const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
     const [availablePlugins, setAvailablePlugins] = useState<{name: string, description: string}[]>([]);
     const [healthStatus, setHealthStatus] = useState<'nominal' | 'degraded' | 'offline'>('nominal');
     
@@ -447,13 +446,13 @@ const App = () => {
             `}</style>
             
             {/* Cyberdeck Overlay */}
-            <div className="fixed inset-0 pointer-events-none z-[999] opacity-[0.03]">
+            <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_#3b82f6_0%,_transparent_50%)]"></div>
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,_rgba(0,0,0,0.25)_50%),_linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] animate-[flicker_0.15s_infinite]"></div>
             </div>
 
             {/* Header */}
-            <header className="h-16 border-b border-white/5 bg-[#0a0d14] flex items-center justify-between px-6 shrink-0 z-10 relative overflow-hidden">
+            <header className="h-16 border-b border-white/5 bg-[#0a0d14]/95 backdrop-blur-md flex items-center justify-between px-6 shrink-0 z-[60] relative overflow-hidden">
                 <div className="absolute inset-0 bg-blue-500/5 opacity-50"></div>
                 {/* Left: Logo */}
                 <div className="flex items-center gap-4 relative">
@@ -467,7 +466,7 @@ const App = () => {
                         <h1 className="text-white font-black tracking-tighter text-xl">AUTH <span className="text-blue-500">GATES</span></h1>
                         <div className="flex items-center gap-2">
                             <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-ping"></span>
-                            <p className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-bold">{t('dashboard.status.engine_connected')}: 3001</p>
+                            <p className="text-[10px] text-slate-500 uppercase tracking-[0.3em] font-bold">{t('dashboard.status.engine_connected')}: 8080</p>
                         </div>
                     </div>
                 </div>
@@ -709,7 +708,7 @@ const App = () => {
                                 </motion.div>
                             ) : activeView === 'plugin-intelligence' ? (
                                 <motion.div key="plugins" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                                    <PluginInventory plugins={availablePlugins} />
+                                    <PluginInventory />
                                 </motion.div>
                             ) : activeView === 'ctf' ? (
                                 <motion.div key="ctf" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}>
@@ -721,12 +720,16 @@ const App = () => {
                                 </motion.div>
                             ) : activeView === 'reports' ? (
                                 <motion.div key="reports" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                                    <ScanHistoryView onViewReport={(id) => { setSelectedReportId(id); setActiveView('reports'); }} />
+                                    <ScanHistoryView onViewReport={() => { setActiveView('reports'); }} />
                                 </motion.div>
                             ) : activeView === 'targets' ? (
                                 <motion.div key="targets" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
                                     <TargetManagerView onTargetAdded={(tgt) => {
                                         const mappedTarget: Target = {
+                                            status: 'Idle',
+                                            preTestLoginEnabled: false,
+                                            preTestUrl: '',
+                                            preTestBody: '',
                                             ...tgt,
                                             evasionProfile: (tgt as any).evasion_profile || (tgt as any).evasionProfile || 'None'
                                         };
@@ -979,34 +982,48 @@ const App = () => {
                 )}
             </AnimatePresence>
 
-            {/* WS Disconnected Overlay */}
+            {/* WS Disconnected Overlay - Only block if fully disconnected */}
             <AnimatePresence>
-                {(wsStatus === 'disconnected' || wsStatus === 'reconnecting') && (
+                {wsStatus === 'disconnected' && (
                     <motion.div 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[1000] bg-black/80 backdrop-blur-md flex flex-col items-center justify-center pointer-events-auto"
+                        className="fixed inset-0 z-[2000] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center pointer-events-auto"
                     >
                         <div className="relative mb-8">
                             <div className="absolute inset-0 bg-red-500 blur-3xl opacity-20 animate-pulse"></div>
                             <ShieldAlert className="w-20 h-20 text-red-500 relative" />
                         </div>
-                        <h2 className="text-2xl font-black text-white uppercase tracking-[0.5em] mb-2 animate-pulse">Link Terminated</h2>
+                        <h2 className="text-2xl font-black text-white uppercase tracking-[0.5em] mb-2">Link Terminated</h2>
                         <p className="text-slate-500 text-xs font-mono uppercase tracking-widest max-w-sm text-center leading-loose">
-                            Telemetry stream lost. Engine {wsStatus === 'reconnecting' ? 'is being reacquired' : 'is unreachable'}. 
-                            <br/> Stand by for automatic synchronization.
+                            Critical failure: Engine is unreachable. 
+                            <br/> Check if backend is running on port 8080.
                         </p>
-                        <div className="mt-12 flex gap-1">
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Reconnecting Toast - Non-blocking */}
+            <AnimatePresence>
+                {wsStatus === 'reconnecting' && (
+                    <motion.div 
+                        initial={{ y: 50, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 50, opacity: 0 }}
+                        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[3000] bg-blue-600/10 border border-blue-500/30 backdrop-blur-xl px-6 py-3 rounded-2xl flex items-center gap-4 pointer-events-auto"
+                    >
+                        <div className="flex gap-1">
                             {[1, 2, 3].map(i => (
                                 <motion.div 
                                     key={i}
                                     animate={{ scaleY: [1, 2, 1], opacity: [0.3, 1, 0.3] }}
                                     transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-                                    className="w-1 h-8 bg-blue-500 rounded-full"
+                                    className="w-1 h-4 bg-blue-500 rounded-full"
                                 />
                             ))}
                         </div>
+                        <span className="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em]">Re-establishing Uplink...</span>
                     </motion.div>
                 )}
             </AnimatePresence>

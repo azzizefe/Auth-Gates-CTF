@@ -19,109 +19,115 @@
 
 ---
 
-## 🛡️ Auth-Gates Nedir?
+## 🛡️ Auth-Gates Nedir? (Sistem Tanımı)
 
-**Auth-Gates**, modern web uygulamalarının savunma katmanlarını (WAF, Rate Limiter, Auth mekanizmaları) test etmek, analiz etmek ve zayıflıklarını raporlamak için geliştirilmiş **üst düzey bir güvenlik analiz platformudur.** 
+**Auth-Gates**, modern web mimarilerinin (Microservices, Serverless, Edge Computing) önündeki koruma katmanlarını test etmek için tasarlanmış **yüksek performanslı bir güvenlik analizörüdür.** 
 
-Geleneksel tarayıcıların aksine, Auth-Gates **istatistiksel makine öğrenmesi (ML)** ve **adaptif problama** tekniklerini kullanarak, hedef sistemin sadece zafiyetlerini değil, aynı zamanda operasyonel sınırlarını (örneğin: kaç istekten sonra bloklandığınızı) milisaniyelik hassasiyetle tespit eder.
+Sistem, geleneksel sızma testi araçlarının (Burp Suite, OWASP ZAP vb.) aksine, bir saldırganın WAF (Web Application Firewall) veya Rate Limiter tarafından nasıl algılandığını ve bu sistemlerin hangi noktada "pes ettiğini" matematiksel ve istatistiksel modellerle analiz eder. 
 
----
-
-## ✨ Temel Yetenekler ve Sistem Özellikleri
-
-Platform, her biri bir güvenlik uzmanının ihtiyaç duyacağı kritik yetenekleri kapsayan modüllerden oluşur:
-
-### 1. 🚀 Yüksek Performanslı Probing Motoru (Rust & Tokio)
-Sistemin kalbi, binlerce eş zamanlı isteği minimum kaynak tüketimiyle yönetebilen asenkron bir motordur.
-- **Adaptif Algoritma**: Hedefin rate-limit eşiğini bulmak için otomatik hız artırımı ve akıllı yük dengeleme uygular.
-- **WebSocket Desteği**: Sadece HTTP değil, WebSocket bağlantıları üzerinden de güvenlik denetimleri yapabilir.
-
-### 2. 🛡️ Akıllı WAF Algılama ve Bypass Analizi
-WAF katmanlarını tanır ve etkisiz hale getirme potansiyelini test eder.
-- **İmza Tespiti**: Cloudflare, Akamai, AWS WAF, Imperva gibi sağlayıcıları özel HTTP başlıkları ve yanıt paternlerinden tanır.
-- **Evasion (Atlatma) Motoru**: `AdvancedMutator` ile payload'ları gerçek zamanlı olarak mutasyona uğratır (Double URL encoding, Random casing, SQL Junk Comments, vb.).
-
-### 3. 🧠 ML-Tabanlı Anomali Tespit Sistemi
-Sistem, sadece hata kodlarına bakmaz, yanıtların "karakterini" analiz eder.
-- **İstatistiksel Analiz**: Z-Score ve EWMA (Exponential Weighted Moving Average) kullanarak yanıt süresi (latency) ve boyutlarındaki sapmaları anomali olarak işaretler.
-- **Baseline Oluşturma**: Normal çalışma trafiğini öğrenir ve bu profilin dışına çıkan her şeyi (örneğin sızıntı yapan veritabanı yanıtları) yakalar.
-
-### 4. 🔁 Replay Attack & Otomatik Token Analizi
-Güvenlik duvarlarını geçtikten sonra iç katmanlardaki zayıflıkları hedefler.
-- **Token Capture**: Trafik akışındaki JWT, Bearer ve Cookie tokenlarını otomatik olarak ayıklar.
-- **Güvenlik Testleri**: Token süresinin dolup dolmadığını, IP-binding eksikliğini ve token reuse (yeniden kullanım) açıklarını otomatik test eder.
-
-### 5. 🏁 CTF ve Eğitim Modu
-Güvenlik araştırmacıları için bir öğrenme ortamı sunar.
-- **Senaryo Sistemi**: Önceden tanımlanmış siber güvenlik senaryoları ile hedefleri test edebilir ve ilerlemenizi takip edebilirsiniz.
-- **Progress Tracking**: Hangi aşamada olduğunuzu ve hangi bayrakları (flags) yakaladığınızı görselleştirir.
+### 🎯 Neden Auth-Gates?
+- **WAF Körlüğü**: Çoğu tarayıcı, WAF blokladığında sadece durur. Auth-Gates, WAF'ın neden ve nasıl blokladığını, hangi payload'ların "gölgede kaldığını" analiz eder.
+- **Hız Sınırı Manipülasyonu**: Uygulamanızın saniyede kaç istekten sonra cevap vermeyi kestiğini tam olarak biliyor musunuz? Auth-Gates bunu milisaniyelik sapmalarla bulur.
+- **Anomali Odaklılık**: "Hata kodu yoksa zafiyet yoktur" mantığını kırar; yanıt süresindeki 50ms'lik bir artışın bile bir SQL Injection belirtisi olabileceğini ML motoruyla yakalar.
 
 ---
 
-## 📊 Nasıl Çalışır? (Adım Adım Denetim Süreci)
+## 🛠️ Neler Yapılabilir? (Kullanım Durumları)
 
-1.  **Hedef Tanımlama**: Analiz edilecek URL ve protokol (HTTP/WS) ayarlanır.
-2.  **Baseline Oluşturma**: Sistem, hedefin normal yanıt sürelerini ve boyutlarını öğrenmek için güvenli bir profil çıkarır.
-3.  **Adaptif Problama**: Yük yavaşça artırılarak WAF/Rate Limiter eşiği tespit edilir.
-4.  **Payload Deneyleri**: Seçilen zafiyet türüne göre (SQLi, XSS, vb.) mutasyona uğratılmış payload'lar gönderilir.
-5.  **Anomali Yakalama**: ML motoru, yanıtlar arasındaki milisaniyelik farkları veya byte bazlı boyut değişimlerini analiz ederek "başarılı sızıntıları" yakalar.
-6.  **Raporlama**: Tüm süreç profesyonel formatlarda raporlanır.
+Auth-Gates ile gerçekleştirebileceğiniz temel operasyonlar şunlardır:
+
+### 1. 🔬 WAF Bypass ve Bağışıklık Testi
+Hedef sistemdeki WAF'ın (Cloudflare, AWS, vb.) ne kadar katı olduğunu test edin.
+- **Otomatik Mutasyon**: Bir SQL payload'unu 10 farklı encode yöntemiyle göndererek hangisinin geçtiğini bulun.
+- **İmza Analizi**: WAF'ın hangi kural setini kullandığını (OWASP Core Rule Set vb.) tahmin edin.
+
+### 2. ⚡ Gelişmiş Rate-Limit Analizi
+Uygulamanın backpressure (geri basınç) kapasitesini ölçün.
+- **Threshold Discovery**: Sistemin bloklama eşiğini bulmak için istek hızını logaritmik olarak artırın.
+- **Jitter & Delay Testi**: Sabit hız yerine değişken hızlarla (jitter) rate limiter'ları "şaşırtma" denemeleri yapın.
+
+### 3. 🧠 İstatistiksel Güvenlik Analizi
+Yanıt paternlerindeki gizli anomalileri yakalayın.
+- **Latency Analysis**: ML motoruyla sunucu üzerindeki yük değişimlerini analiz ederek zamanlama saldırılarına (Timing Attacks) karşı zayıflıkları bulun.
+- **Content-Length Drift**: Yanıt boyutlarındaki ufak değişimleri takip ederek veri sızıntılarını tespit edin.
+
+### 4. 🔁 Token ve Session Hijacking Simülasyonu
+Oturum yönetiminin ne kadar güvenli olduğunu test edin.
+- **Automatic Extraction**: Scan sırasında yakalanan tüm tokenları (JWT, Cookie) depolayın.
+- **Replay Testing**: Yakalanan tokenları farklı parametrelerle tekrar göndererek "Broken Access Control" açıklarını simüle edin.
+
+### 5. 🎓 CTF ve Siber Güvenlik Eğitimi
+Gerçek dünya senaryoları üzerinde pratik yapın.
+- **Scenario Mode**: "Admin paneline erişim", "WAF bypass" gibi senaryoları başlatın.
+- **Progress Tracking**: Başarımlarınızı ve yakaladığınız zafiyet skorlarını görün.
 
 ---
 
-## 🏗️ Teknoloji Yığını
+## 🔬 Teknik Derin Bakış: Nasıl Çalışıyor?
 
-| Katman | Teknoloji | Açıklama |
-| :--- | :--- | :--- |
-| **Backend (Motor)** | Rust (Tokio & Axum) | Sıfır gecikmeli, bellek güvenli analiz çekirdeği. |
-| **Frontend (Panel)** | React 18 & Vite | Cyberdeck tarzı, gerçek zamanlı telemetri arayüzü. |
-| **İletişim** | WebSocket & REST | Motor ve panel arasında eşzamanlı veri akışı. |
-| **Veri Analizi** | Statistical ML | Z-Score ve EWMA algoritmaları. |
-| **Raporlama** | Multi-Engine | Markdown, HTML, JSON, SARIF çıktıları. |
+### 🦀 Analiz Motoru (The Core)
+Rust dili ile yazılan motor, `Tokio` runtime üzerinde çalışır.
+- **Zero-Cost Abstractions**: Bellek güvenliği ve hızdan ödün vermeden karmaşık analizleri gerçekleştirir.
+- **Event-Driven Architecture**: Her bir istek, yanıt ve anomali bir event bus üzerinden akarak gerçek zamanlı telemetri sağlar.
+
+### 🧠 Anomali Tespit Algoritmaları
+Sistem iki ana istatistiksel model kullanır:
+1.  **Z-Score Analysis**: Yanıt süresinin normalden kaç standart sapma uzaklaştığını ölçer. `Z > 3` ise sistem bunu kritik bir anomali olarak işaretler.
+2.  **EWMA (Üstel Hareketli Ortalama)**: Eski yanıtları unutmadan yeni verilere daha fazla ağırlık vererek hedefin o anki "sağlık durumunu" dinamik olarak takip eder.
+
+### 📝 Gelişmiş Raporlama Sistemi
+Analiz sonuçlarını sadece ekrana basmaz, profesyonel formatlarda dışa aktarır:
+- **SARIF Desteği**: GitHub Actions veya VS Code gibi araçlarla entegre olabilen standart güvenlik raporu formatı.
+- **HTML & Markdown**: İnsan dostu, grafiklerle desteklenmiş yönetici raporları.
+- **CSV/JSON**: Veri bilimciler için ham analiz verisi.
 
 ---
 
-## 📂 Proje Organizasyonu
+## 📂 Proje Yapısı ve Modüller
 
 ```text
 .
-├── src/
-│   ├── engine/         # 🦀 Ana Analiz Motoru (Rust)
-│   │   ├── audit/      # Denetim metodolojileri (CVSS, OWASP)
-│   │   ├── ml/         # Anomali tespit algoritmaları
-│   │   ├── payloads/   # Mutasyon ve evasion teknikleri
-│   │   ├── report/     # Gelişmiş raporlama modülü
-│   │   └── server/     # REST API ve WebSocket sunucusu
-│   ├── panel/          # 📡 Cyberdeck Dashboard (React)
-│   ├── replay-engine/  # 🔁 Trafik tekrar oynatma servisi
-│   └── ml-engine/      # 🧠 Harici ML analiz modülü
-├── docs/               # 📖 Detaylı mimari ve API dokümantasyonu
-└── STABILIZATION_TODO.md # ✅ Sistem sağlık ve gelişim takibi
+├── src/engine/             # 🦀 Çekirdek Rust Analizörü
+│   ├── audit/              # Zafiyet değerlendirme algoritmaları (CVSS/OWASP)
+│   ├── ml/                 # Makine öğrenmesi ve istatistik motoru
+│   ├── payloads/           # Gelişmiş payload kütüphanesi ve mutasyon motoru
+│   ├── probing/            # Adaptif ve WebSocket tarama protokolleri
+│   ├── waf/                # WAF tanıma ve bypass mantığı
+│   ├── storage/            # JSON/File tabanlı veritabanı katmanı
+│   └── commands/           # Komut ve görev yönetim sistemi (CQRS yapısı)
+├── src/panel/              # 📡 React Cyberdeck Arayüzü (Vite & Tailwind)
+├── src/replay-engine/      # 🔁 Trafik replay ve saldırı otomasyonu
+└── STABILIZATION_TODO.md   # ✅ Güncel sistem sağlık raporu
 ```
 
 ---
 
-## 🚀 Hızlı Başlangıç
+## 🚀 Başlangıç Rehberi
 
-### Docker ile Çalıştırma (Önerilen)
+### 🐳 Docker ile 1 Dakikada Kurulum
+Tüm platformu (Backend + Frontend + DB) tek komutla ayağa kaldırın:
 ```bash
 docker-compose up --build
 ```
+- **Dashboard**: `http://localhost:3000`
+- **API Docs (Swagger)**: `http://localhost:3001/swagger-ui`
 
-### Manuel Kurulum (Geliştirici)
-1. **Motoru Başlat:** `cd src/engine && cargo run`
-2. **Paneli Başlat:** `cd src/panel && npm install && npm run dev`
+### 🦀 Rust Motorunu Manuel Başlatma
+```bash
+cd src/engine
+cargo run --release
+```
 
 ---
 
-## 📜 Lisans ve Akademik Notlar
+## 📜 Akademik Arkaplan ve Lisans
 
-Bu proje, **İstinye Üniversitesi** bünyesinde **secure-web** dersi kapsamında bir vaka çalışması olarak geliştirilmiştir. **MIT Lisansı** ile korunmaktadır.
+Bu proje, **İstinye Üniversitesi** bünyesinde **secure-web** dersi bitirme projesi olarak **Aziz Efe Çırak** tarafından geliştirilmiştir. Akademik bir vaka çalışması olmasının yanı sıra, endüstriyel standartlarda kod kalitesi ve mimari sunmaktadır.
 
--   **Danışman Hoca:** Keyvan Arasteh
--   **Geliştirici:** Aziz Efe Çırak (2420191044)
+- **Lisans**: MIT (Eğitim ve etik amaçlı kullanım serbesttir.)
+- **Versiyon**: 0.1.0-Stabilized
 
 ---
 <div align="center">
-  <i>Auth-Gates: Geleceğin Güvenlik Denetim Altyapısı ⚡</i>
+  <i>"Güvenlik bir varış noktası değil, bir yolculuktur. Auth-Gates bu yolculukta pusulanızdır." 🛡️</i>
 </div>

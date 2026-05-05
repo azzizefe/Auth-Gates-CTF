@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Hash, Layout, FileText, Zap, Box, Terminal, X, ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, Hash, Layout, FileText, Zap, Box, Terminal, ArrowRight, Database } from 'lucide-react';
 import Fuse from 'fuse.js';
 
 interface Command {
